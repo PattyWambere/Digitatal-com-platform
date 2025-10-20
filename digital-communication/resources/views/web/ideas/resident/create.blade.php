@@ -1,0 +1,98 @@
+<x-app-layout>
+    <div class="py-12">
+        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold">Submit Idea</h1>
+                        <p class="text-gray-600 mt-2">Share your ideas to improve your community with local leaders.</p>
+                    </div>
+
+                    <!-- Success Message -->
+                    @if(session('success'))
+                        <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm font-medium text-green-800">
+                                        {{ session('success') }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    <!-- Error Messages -->
+                    @if($errors->any())
+                        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-red-800">
+                                        There were some errors with your submission:
+                                    </h3>
+                                    <div class="mt-2 text-sm text-red-700">
+                                        <ul class="list-disc pl-5 space-y-1">
+                                            @foreach($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('resident.ideas.store') }}" class="space-y-6">
+                        @csrf
+
+                        <!-- Village (Auto-filled from resident profile) -->
+                        <div>
+                            <x-input-label for="village_display" :value="__('Village')" />
+                            <x-text-input id="village_display" class="block mt-1 w-full bg-gray-50" type="text" 
+                                value="{{ session('resident_village_name', 'Your Village') }}" disabled />
+                            <p class="text-sm text-gray-500 mt-1">Your village is automatically set from your profile.</p>
+                        </div>
+
+                        <!-- Idea -->
+                        <div>
+                            <x-input-label for="idea" :value="__('Your Idea')" />
+                            <textarea id="idea" name="idea" rows="6" required
+                                class="block mt-1 w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="Describe your idea in detail. What problem does it solve? How will it benefit the community?">{{ old('idea') }}</textarea>
+                            <x-input-error :messages="$errors->get('idea')" class="mt-2" />
+                        </div>
+
+                        <!-- Anonymous -->
+                        <div class="flex items-center">
+                            <input id="anonymous" type="checkbox" name="anonymous" value="1" 
+                                {{ old('anonymous') ? 'checked' : '' }}
+                                class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                            <label for="anonymous" class="ml-2 text-sm text-gray-600">
+                                Submit anonymously
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-end space-x-4">
+                            <a href="{{ route('resident.ideas.index') }}" 
+                                class="text-gray-600 hover:text-gray-800 px-4 py-2 rounded-lg border border-gray-300">
+                                Cancel
+                            </a>
+                            <x-primary-button>
+                                Submit Idea
+                            </x-primary-button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-app-layout> 
